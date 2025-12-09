@@ -20,7 +20,7 @@ size_t LCD_I2C::write(const uint8_t *buffer, size_t size)
     while (size) {
       Wire.beginTransmission(_Addr);
       printIIC(_Addr << 1);
-      printIIC(RS);
+      printIIC(CO | RS);
       size_t part = TWI_RX_BUFFER_SIZE - 3;
       while (size && part) {
         n += printIIC(*buffer++);

@@ -17,7 +17,8 @@
 #define DATA_MAX_CONTENT_SIZE 60
 #define DATA_BUFFER_SIZE (DATA_HEADER_SIZE + DATA_MAX_CONTENT_SIZE)
 
-#define RS B10000000
+#define CO B10000000
+#define RS B01000000
 
 #define SEARCH_ADDR 1
 #define SEARCH_CO 2
@@ -118,14 +119,17 @@ void loop() {
       if ((d >> 1) == I2C_SLAVE_ADDRESS) state = SEARCH_CO;
       break;
     case SEARCH_CO:
-      if (d == 0x00) {
-        mode = CMD_MODE;
-        state = GET_NUM_DATA;
-      } else if (d == RS) {
+      if (d & 0b00111111) {
+        state = SEARCH_ADDR;
+        break;
+      }
+ //     lcd.print(d, 2);
+      if (d & RS) {
         mode = CHAR_MODE;
         state = GET_NUM_DATA;
       } else {
-        state = SEARCH_ADDR;
+        mode = CMD_MODE;
+        state = GET_NUM_DATA;
       }
       break;
     case GET_NUM_DATA:

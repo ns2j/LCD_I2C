@@ -48,7 +48,9 @@
 #define LCD_BACKLIGHT 0x08
 #define LCD_NOBACKLIGHT 0x00
 
-#define RS B10000000
+//ST7032i
+#define CO B10000000
+#define RS B01000000
 
 class LCD_I2C : public Print {
 public:
