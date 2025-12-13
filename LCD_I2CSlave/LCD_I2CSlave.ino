@@ -3,16 +3,16 @@
 #include "Wire.h"
 
 /*
- * received data = address << 1 | Co | content ...
+ * received data =  Co | content ...
  *     |
  *     v
- * data buffer = adress << 1 | Co | num_data | content ...    
+ * data buffer =  Co | num_data | content ...    
  */
 
 
 #define I2C_SLAVE_ADDRESS 0x21 // the 7-bit address (remember to change this when adapting this example)
 
-#define HEADER_SIZE 2  //address + co
+#define HEADER_SIZE 1  //address + co
 #define DATA_HEADER_SIZE (HEADER_SIZE + 1) // +num_data
 #define DATA_MAX_CONTENT_SIZE 60
 #define DATA_BUFFER_SIZE (DATA_HEADER_SIZE + DATA_MAX_CONTENT_SIZE)
@@ -20,7 +20,6 @@
 #define CO B10000000
 #define RS B01000000
 
-#define SEARCH_ADDR 1
 #define SEARCH_CO 2
 #define GET_NUM_DATA 3
 #define GET_DATA 4
@@ -66,12 +65,6 @@ void receiveEvent(uint8_t howMany)
     return;
   } 
   
-  if(Wire.available()) { //ADDR
-    data[index]  = Wire.read();
-    index = step(index);
-  } else {
-    lcd.print("addr missing");
-  }
   if (Wire.available()) { //Co
     data[index] = Wire.read();
     index = step(index);
@@ -106,7 +99,7 @@ void setup() {
 
 
 void loop() {
-  uint8_t state = SEARCH_ADDR;
+  uint8_t state = SEARCH_CO;
   uint8_t mode = ILLEGAL_MODE;
   uint8_t num_data;
   
@@ -115,12 +108,8 @@ void loop() {
     done_index = step(done_index);
       
     switch(state) {
-    case SEARCH_ADDR:
-      if ((d >> 1) == I2C_SLAVE_ADDRESS) state = SEARCH_CO;
-      break;
     case SEARCH_CO:
       if (d & 0b00111111) {
-        state = SEARCH_ADDR;
         break;
       }
  //     lcd.print(d, 2);
@@ -144,7 +133,7 @@ void loop() {
       }
       num_data--;
       if (!num_data)
-        state = SEARCH_ADDR;
+        state = SEARCH_CO;
       break;
     default:  
       lcd.print("-");

@@ -19,8 +19,7 @@ size_t LCD_I2C::write(const uint8_t *buffer, size_t size)
     size_t n = 0;
     while (size) {
       Wire.beginTransmission(_Addr);
-      printIIC(_Addr << 1);
-      printIIC(CO | RS);
+      printIIC(RS);
       size_t part = TWI_RX_BUFFER_SIZE - 3;
       while (size && part) {
         n += printIIC(*buffer++);
@@ -250,7 +249,6 @@ inline void LCD_I2C::command(uint8_t value) {
 // write either command or data
 void LCD_I2C::send(uint8_t value, uint8_t mode) {
 	Wire.beginTransmission(_Addr);
-	printIIC(_Addr << 1);
     printIIC(mode);
     printIIC(value);
 	Wire.endTransmission();   
